@@ -1,0 +1,2 @@
+### 3/21/2022
+today was spent finalizing the setup of the ubuntu test environment. the only issues that I ran into were when I began setting up the domain controller I was unable to download certain packages from the internet and had to briefly set my network interfaces to use dhcp to resolve the connection issues. I made a note of the problems but don't want to create an issue on it until I've verified if it was a result of my improperly setting up the networking side of the environment or if the guide had some steps out of order. 
