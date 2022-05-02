@@ -118,6 +118,16 @@ Now since splunk relays over port 8000 to connect to the web interface from your
 
 Now navigate to the ipaddress or domain name of your log1 machine and append :8000 to the end of it to access the splunk web interface. Upon entering the credentials you setup you will now be able to add all of your rsyslog  directories as data import points and navigate the logs you generate with splunk
 
+## Add data from Rsyslog to Splunk
+
+From with in splunk navigate to the dashboard and search for the `Add data` button.  
+![](https://user-images.githubusercontent.com/54682392/166296935-abe7c8c7-7e81-46e5-9bb1-8fdddfaaff89.png)  
+now select `monitor`  
+![](https://user-images.githubusercontent.com/54682392/166297015-d5b443f5-f1b6-4223-a92e-009e79753d9a.png)  
+here you'll find an option that says `Files & Directories`  
+![](https://user-images.githubusercontent.com/54682392/166297071-c9c407b3-dbb7-4c16-a782-e432ce995ded.png)  
+navigate to your Rsyslog log directories and add them to splunk's input list. Upon adding all of the necessary directories you should now be able to navigate the logs you're currently generating using Splunk  
+
 ##  Snapshot the Configuration
 Preserving a functional state of the machine is important in case changes are made accidently. This can be done using VMWare’s snapshot functionality or other software packages for hardware labs.
 
