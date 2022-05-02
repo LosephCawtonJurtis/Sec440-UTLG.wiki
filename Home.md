@@ -3,4 +3,4 @@ Follow along setup guides created by Ethan Allis to create testing systems befor
 
 [[Ubuntu TLG]]
 
-for i in `seq 2002 $(date +"%Y")`; do go-cve-dictionary fetchnvd -dbpath /usr/share/vuls-data/cve.sqlite3 -years $i; done
+for i in `seq 2002 $(date +"%Y")``; do go-cve-dictionary fetchnvd -dbpath /usr/share/vuls-data/cve.sqlite3 -years $i; done
