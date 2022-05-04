@@ -3,6 +3,8 @@ presently just following the guide created by [Ethan Allis](https://github.com/e
 
 [[rsyslog with splunk]] 
 
+[[Scanning with Vuls]]
+
 
 
 
