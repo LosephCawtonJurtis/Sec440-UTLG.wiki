@@ -104,111 +104,65 @@ make sure the config resembles what is shown below:
 
 save and close the file and from within the `vuls-data` directory run
 
+`vuls configtest`  
+
+The output you recieve should look similar to what is found below  
+![](https://user-images.githubusercontent.com/54682392/166844500-baa37bc4-ebd3-4ae8-8bdb-d88a16512e98.png)  
+
+the above minus the messages about champuser this was a testing target I had set up while verifying everything was working. As long as no errors are displayed you should be good to continue. Assuming no errors were displayed you're now ready to run your first scan to do so enter the command below:
+
+`vuls scan`  
+
+this command by default will scan every target listed in your config.toml file. If you'd only like to scan a selection of targets append their names to the end of the command so to just scan localhost(the target we already defined) the command would look like `vuls scan localhost` Now having completed your first scan it's time to start adding targets to the vuls config file but first we have to configure SSH keys on each of the targets as Vuls does not have the ability to authenticate using passwords.
+
+
+
+
+
+## Configure SSH keys
+
+On app1 generate your ssh keys
+
+`ssh-keygen -t rsa`  
+
+Take not of the `id_rsa.pub` file that is generated with in the `/.ssh` directory, this is your public key and will have to be forwarded to each of the hosts you want Vuls to scan.  
+
+Now on each Remote host:
+
+`mkdir ~/.ssh`  
+`chmod 700 ~/.ssh`  
+`touch ~/.ssh/authorized_keys`  
+`chmod 600 ~/.ssh/authorized_keys`  
+`vim ~/.ssh/authorized_keys`  
+
+This creates the authorized keys folder that each target will use to authenticate the scanning machine(app1) during the scan. Now send the `id_rsa.pub` file to the target machine and copy it's contents into the `authorized_keys` document 
+
+`scp id_rsa.pub champuser@192.168.100.10:` <from scanning machine(app1)
+`cat id_rsa.pub > ~/.ssh/authorized_keys`  <from target machine
+
+next before you do anything else the targets must be added to the `~/.ssh/known_hosts` directory on your scanning machine. This can be done by simply sshing into each target and authenticating using the generated sshe
+
+`ssh champuser@192.168.100.10 -i ~/.ssh/id_rsa`
+
+## Configure Target Hosts
+
+Return to `/usr/share/vuls_data/config.toml` and append it to look like this:  
+![](https://user-images.githubusercontent.com/54682392/166655438-8fe637d6-e553-4246-9c91-f37b71889dca.png)  
+
+now save an exit the file and test the configuration
+
 `vuls configtest`
 
+The output should look like this:  
+![](https://user-images.githubusercontent.com/54682392/166850902-8b2f9ec3-730a-4e49-89ae-12b0e8c378de.png)  
 
+now run the scan
+`vuls scan`
 
+Compare the output to what is shown below and if everything matches then you have successfully set up your first vulnerability scan. To add more targets in your network append their information to the config in the same way and repeat for as many machines as needed.  
+![](https://user-images.githubusercontent.com/54682392/166850857-9288da39-e506-466d-a70b-405ca617f6d2.png)
 
-
-## Configure TCP/IP Properties
-1. Make note of the names of your network interfaces
-     * Run the command `ls /sys/class/net` to display them
-2. Use nano or vim to edit the local netplan file, yours may have a different name
-     * `sudo nano /etc/netplan/00-installer-config.yaml`
-3. Add the following lines to the netplan file so that it looks similar:  
-![](https://user-images.githubusercontent.com/54682392/166125751-5d2901b8-c663-42c6-8036-1cff6ad15f06.png)
-4. Save and exit the modified netplan file
-5. Enter the command `sudo netplan apply` to implement your changes
-6. Use the command `ping 192.168.100.1 -c 4` to test connectivity
-
-## Reconfigure DNS
-Return to the Files `/etc/bind/db.college.com` and `/etc/bind/db.192` and make the following edits:
-
-In `/etc/bind/db.college.com`:  
-
-![](https://user-images.githubusercontent.com/54682392/166125760-92b0e772-5ad7-4005-a054-f98e7a065d59.png)  
-In `/etc/bind/db.192`:  
-
-![](https://user-images.githubusercontent.com/54682392/166125763-937c2c5e-0c4d-48cb-9961-85830129484d.png)  
-This will append the necessary A and PTR records to the dns lists now just enter:  
-`systemctl restart bind9`  
-And ensure that it’s running with   
-`systemctl status bind9`
-
-## Configure Rsyslog  
-Install, Start, Enable Rsyslog:  
-`sudo apt-get install rsyslog -y`
-
-`systemctl start rsyslog`  
-`systemctl enable rsyslog`  
-
-Edit the rsyslog config at with:   
-`Vim /etc/rsyslog.conf`
-
-Uncomment the following lines  
-
-`# provides UDP syslog reception`  
-`module(load="imudp")`  
-`input(type="imudp" port="514")`  
-
-`# provides TCP syslog reception`  
-`module(load="imtcp")`  
-`input(type="imtcp" port="514")`   
-
-Next append the following lines to the bottom of the document:  
-`$template RemInputLogs, "/var/log/remotelogs/%FROMHOST-IP%/%PROGRAMNAME%.log"`  
-`*.* ?RemInputLogs`
-
-Finally restart and check rsyslog with:  
-`systemctl restart rsyslog`  
-`systemctl status rsyslog`  
-
-Should return with a description of the process running and text reading “Active” in green.
-
-## Configure Rsyslog Clients
-On the systems you wish to receive logs from install rsyslog with:  
-
-`sudo apt-get install rsyslog`  
-
-Then edit the config with:
-
-`vim /etc/rsyslog.conf`  
-Append these lines to the bottom of the document:  
-![](https://user-images.githubusercontent.com/54682392/166125773-c83e1cca-3796-4586-a0d2-1a6b0268f638.png)
-
-Replacing the ip with that of your log server  
-And finally restart rsyslog   
-
-This step can be repeated on as many clients as you want to receive logs from.
-
-## Configure Splunk on Log1
-On log1 wget the free version of splunk:
-
-`wget -O splunk-8.2.1-ddff1c41e5cf-linux-2.6-amd64.deb 'https://www.splunk.com/page/download_track?file=8.2.1/linux/splunk-8.2.1-ddff1c41e5cf-linux-2.6-amd64.deb&ac=&wget=true&name=wget&platform=Linux&architecture=x86_64&version=8.2.1&product=splunk&typed=release'`
-
-Next install splunk
-
-`Sudo apt install ./splunk-*-amd64.deb`
-
-Next enable booting at start up and configure splunk credentials
-
-`sudo /opt/splunk/bin/splunk enable boot-start`
-
-Now since splunk relays over port 8000 to connect to the web interface from your client machine you will have to open that port on log1’s firewall, do this with:
-
-`Sudo ufw allow 8000`
-
-Now navigate to the ipaddress or domain name of your log1 machine and append :8000 to the end of it to access the splunk web interface. Upon entering the credentials you setup you will now be able to add all of your rsyslog  directories as data import points and navigate the logs you generate with splunk
-
-## Add data from Rsyslog to Splunk
-
-From with in splunk navigate to the dashboard and search for the `Add data` button.  
-![](https://user-images.githubusercontent.com/54682392/166296935-abe7c8c7-7e81-46e5-9bb1-8fdddfaaff89.png)  
-now select `monitor`  
-![](https://user-images.githubusercontent.com/54682392/166297015-d5b443f5-f1b6-4223-a92e-009e79753d9a.png)  
-here you'll find an option that says `Files & Directories`  
-![](https://user-images.githubusercontent.com/54682392/166297071-c9c407b3-dbb7-4c16-a782-e432ce995ded.png)  
-navigate to your Rsyslog log directories and add them to splunk's input list. Upon adding all of the necessary directories you should now be able to navigate the logs you're currently generating using Splunk  
+_`useful tip: you can force vuls to use your ssh config settings in the event that something goes wrong with the default settings`_  
 
 ##  Snapshot the Configuration
 Preserving a functional state of the machine is important in case changes are made accidently. This can be done using VMWare’s snapshot functionality or other software packages for hardware labs.
